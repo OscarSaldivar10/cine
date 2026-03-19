@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CineSphere | Panel de Usuario</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
+    <style>
+        /* --- VARIABLES --- */
+        :root {
+            --rojo-cine: #e50914;
+            --negro-fondo: #141414;
+            --gris-card: #1f1f1f;
+            --blanco: #ffffff;
+            --texto-gris: #b3b3b3;
+            --transicion: all 0.3s ease;
+        }
+
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--negro-fondo);
+            color: var(--blanco);
+        }
+
+        /* --- BARRA DE NAVEGACIÓN --- */
+        header {
+            background: #000;
+            padding: 15px 5%;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            border-bottom: 2px solid var(--rojo-cine);
+        }
+
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo { 
+            color: var(--rojo-cine); 
+            font-size: 1.8rem; 
+            font-weight: bold; 
+            text-decoration: none;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .user-menu {
+            display: flex;
+            gap: 25px;
+            list-style: none;
+            margin: 0;
+            padding: 0;
+        }
+
+        .user-menu li a {
+            color: var(--blanco);
+            text-decoration: none;
+            font-weight: 500;
+            transition: var(--transicion);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .user-menu li a:hover { color: var(--rojo-cine); }
+
+        .btn-logout {
+            color: var(--rojo-cine) !important;
+            border: 1px solid var(--rojo-cine);
+            padding: 5px 15px;
+            border-radius: 20px;
+        }
+
+        .btn-logout:hover { background: var(--rojo-cine); color: white !important; }
+
+        /* --- SECCIÓN DE BÚSQUEDA (ACOMODADA) --- */
+        .search-section {
+            padding: 60px 5% 40px;
+            text-align: center;
+            background: linear-gradient(to bottom, #000 0%, var(--negro-fondo) 100%);
+        }
+
+        .search-section h2 {
+            margin-bottom: 25px;
+            font-weight: 300;
+            font-size: 2rem;
+        }
+
+        .search-box {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 0; /* Quitamos el gap para unir el input y el botón si quieres, o dejarlo en 10px */
+            max-width: 700px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.05);
+            padding: 5px;
+            border-radius: 40px;
+            border: 1px solid #333;
+            transition: var(--transicion);
+        }
+
+        .search-box:focus-within {
+            border-color: var(--rojo-cine);
+            box-shadow: 0 0 10px rgba(229, 9, 20, 0.3);
+        }
+
+        #searchInput {
+            flex: 1;
+            padding: 15px 25px;
+            border-radius: 40px;
+            border: none;
+            background: transparent;
+            color: white;
+            outline: none;
+            font-size: 1.1rem;
+        }
+
+        #searchBtn {
+            padding: 15px 35px;
+            background: var(--rojo-cine);
+            color: white;
+            border: none;
+            border-radius: 40px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: var(--transicion);
+            font-size: 1rem;
+            text-transform: uppercase;
+        }
+
+        #searchBtn:hover {
+            background: #b20710;
+            transform: scale(1.03);
+        }
+
+        /* --- CONTENEDOR DE PELÍCULAS --- */
+        .grid-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 30px;
+            padding: 20px 5% 60px;
+        }
+
+        .movie-card {
+            background-color: var(--gris-card);
+            border-radius: 12px;
+            overflow: hidden;
+            transition: var(--transicion);
+            cursor: pointer;
+            border: 1px solid #333;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .movie-card:hover {
+            transform: translateY(-10px);
+            border-color: var(--rojo-cine);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.7);
+        }
+
+        .movie-card img {
+            width: 100%;
+            height: 320px;
+            object-fit: cover;
+        }
+
+        .movie-info { 
+            padding: 15px; 
+            text-align: center;
+            background: #1a1a1a;
+        }
+
+        .movie-info h3 { margin: 0; font-size: 1rem; line-height: 1.4; }
+
+        /* Loader */
+        #loader { text-align: center; padding: 40px; }
+        .spinner {
+            border: 4px solid rgba(255,255,255,0.1);
+            border-left-color: var(--rojo-cine);
+            width: 45px; height: 45px;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px;
+        }
+
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        footer { 
+            text-align: center; 
+            padding: 40px; 
+            border-top: 1px solid #333; 
+            background: #0b0b0b;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <nav class="navbar">
+            <a href="inicio_de_sesion.html" class="logo">CineSphere</a>
+            <ul class="user-menu">
+                <li><a href="inicio_de_sesion.html"><i class="fas fa-home"></i> Inicio</a></li>
+                <li><a href="#" id="viewFavorites"><i class="fas fa-star"></i> Mis Favoritos</a></li>
+                <li><a href="Index.html" class="btn-logout"><i class="fas fa-sign-out-alt"></i> Salir</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <section class="search-section">
+        <h2>Bienvenido, <span style="color: var(--rojo-cine); font-weight: bold;">Oscar</span></h2>
+        <div class="search-box">
+            <input type="text" id="searchInput" placeholder="Busca títulos, directores o géneros...">
+            <button id="searchBtn">Buscar Película</button>
+        </div>
+    </section>
+
+    <div id="loader" style="display: none;">
+        <div class="spinner"></div>
+        <p style="color: var(--texto-gris);">Explorando en CineSphere...</p>
+    </div>
+
+    <main id="movieGrid" class="grid-container"></main>
+
+    <div id="errorMessage" style="display: none; text-align: center; padding: 50px;">
+        <i class="fas fa-exclamation-circle fa-3x" style="color: var(--rojo-cine); margin-bottom: 20px;"></i>
+        <p id="errorText" style="color: var(--blanco); font-size: 1.2rem;"></p>
+    </div>
+
+    <footer>
+        <p>© 2026 CineSphere Premium - Desarrollado por <strong>Oscar Saldivar Jimenez</strong></p>
+    </footer>
+
+    <script src="JS/app.js"></script>
+    <script src="JS/youtube.js"></script>
+</body>
+</html>

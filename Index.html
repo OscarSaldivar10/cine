@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CineSphere | Enciclopedia de Cine</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
+    <style>
+        /* --- VARIABLES Y DISEÑO GLOBAL --- */
+        :root {
+            --rojo-cine: #e50914;
+            --negro-fondo: #141414;
+            --gris-card: #1f1f1f;
+            --blanco: #ffffff;
+            --texto-gris: #b3b3b3;
+            --transicion: all 0.3s ease;
+        }
+
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--negro-fondo);
+            color: var(--blanco);
+            overflow-x: hidden;
+        }
+
+        /* --- MODAL DE LOGIN Y REGISTRO --- */
+        .auth-overlay {
+            display: none; 
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.85);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .auth-card {
+            background-color: #000;
+            padding: 40px;
+            border-radius: 10px;
+            width: 90%;
+            max-width: 380px;
+            box-shadow: 0 0 20px var(--rojo-cine);
+            text-align: center;
+            position: relative;
+        }
+
+        .close-auth {
+            position: absolute;
+            top: 15px; right: 20px;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--texto-gris);
+        }
+
+        .auth-card h1 { color: var(--rojo-cine); margin-bottom: 20px; font-size: 2.5rem; }
+
+        #loginForm { display: flex; flex-direction: column; gap: 15px; }
+
+        #loginForm input {
+            padding: 12px;
+            border-radius: 5px;
+            border: 1px solid #444;
+            background: #222;
+            color: white;
+            outline: none;
+        }
+
+        .auth-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-top: 5px;
+        }
+
+        #loginBtn {
+            padding: 12px;
+            background: var(--rojo-cine);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: var(--transicion);
+        }
+
+        #loginBtn:hover { background: #b20710; }
+
+        .btn-register {
+            background: transparent;
+            color: var(--texto-gris);
+            border: none;
+            font-size: 0.9rem;
+            cursor: pointer;
+            text-decoration: underline;
+            margin-top: 10px;
+        }
+
+        /* --- HEADER Y NAVEGACIÓN --- */
+        header {
+            background: linear-gradient(to bottom, rgba(0,0,0,0.9) 0%, transparent 100%);
+            padding: 20px 5%;
+        }
+
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .logo { color: var(--rojo-cine); font-size: 2rem; font-weight: bold; text-transform: uppercase; letter-spacing: 2px; }
+
+        .btn-primary {
+            background: var(--rojo-cine);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: var(--transicion);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: white;
+            border: 1px solid white;
+            padding: 8px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        /* --- BUSCADOR --- */
+        .search-container {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 40px;
+        }
+
+        #searchInput {
+            width: 100%;
+            max-width: 500px;
+            padding: 12px 20px;
+            border-radius: 30px;
+            border: 1px solid #444;
+            background: rgba(255,255,255,0.1);
+            color: white;
+            outline: none;
+        }
+
+        #searchBtn {
+            padding: 12px 25px;
+            background: var(--rojo-cine);
+            color: white;
+            border: none;
+            border-radius: 30px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        /* --- GRID DE PELÍCULAS (ARREGLADO) --- */
+        .grid-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 30px;
+            padding: 20px 5%;
+        }
+
+        /* Estas reglas son las que arreglan lo que viste en tu imagen */
+        .movie-card {
+            background-color: var(--gris-card);
+            border-radius: 12px;
+            overflow: hidden;
+            transition: var(--transicion);
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            border: 1px solid #333;
+        }
+
+        .movie-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.6);
+            border-color: var(--rojo-cine);
+        }
+
+        .movie-card img {
+            width: 100%;
+            height: 300px; /* Altura fija para que no se estiren */
+            object-fit: cover; /* Recorta la imagen para que rellene el espacio sin deformarse */
+        }
+
+        .movie-info {
+            padding: 15px;
+            text-align: center;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .movie-info h3 {
+            margin: 0 0 10px 0;
+            font-size: 1rem;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        /* --- FOOTER --- */
+        footer { text-align: center; padding: 40px; border-top: 1px solid #333; margin-top: 40px; }
+        
+        @keyframes spin { to { transform: rotate(360deg); } }
+    </style>
+</head>
+<body>
+
+    <div id="loginOverlay" class="auth-overlay">
+        <div class="auth-card">
+            <span class="close-auth" id="closeAuth">&times;</span>
+            <h1 id="authTitle">CineSphere</h1>
+            <p id="authSubtitle">Inicia sesión para funciones extra</p>
+            <form id="loginForm">
+                <input type="text" id="username" placeholder="Usuario" required>
+                <input type="password" id="password" placeholder="Contraseña" required>
+                <div class="auth-buttons">
+                    <button type="submit" id="loginBtn">Entrar</button>
+                    <button type="button" id="toggleRegister" class="btn-register">¿No tienes cuenta? Crea un usuario</button>
+                </div>
+            </form>
+            <div id="loginFeedback" style="color: var(--rojo-cine); margin-top: 10px; font-weight: bold;"></div>
+        </div>
+    </div>
+
+    <div id="mainContent">
+        <header>
+            <nav class="navbar">
+                <h1 class="logo">CineSphere</h1>
+                <div class="nav-buttons">
+                    <button id="showLoginBtn" class="btn-primary">Iniciar Sesión</button>
+                    <button id="logoutBtn" class="btn-secondary" style="display: none;">Cerrar Sesión</button>
+                </div>
+            </nav>
+            <div class="search-container">
+                <input type="text" id="searchInput" placeholder="Busca una película o serie...">
+                <button id="searchBtn">Buscar</button>
+            </div>
+        </header>
+
+        <div id="loader" class="status-container" style="display: none;">
+            <div style="border: 4px solid #333; border-left-color: var(--rojo-cine); width: 45px; height: 45px; border-radius: 50%; animation: spin 1s linear infinite; margin: 0 auto 15px;"></div>
+            <p style="text-align: center;">Cargando catálogo...</p>
+        </div>
+
+        <main id="movieGrid" class="grid-container"></main>
+
+        <div id="errorMessage" class="status-container" style="display: none; text-align: center; padding: 40px;">
+            <i class="fas fa-frown fa-3x" style="color: var(--rojo-cine); margin-bottom: 15px;"></i>
+            <p id="errorText" style="color: var(--rojo-cine); font-weight: bold; font-size: 1.2rem;"></p>
+        </div>
+
+        <footer>
+            <p>Proyecto desarrollado por <strong>Oscar Saldivar Jimenez</strong></p>
+            <a id="repoLink" href="https://github.com/OscarSaldivar10/cine-.git" target="_blank" style="color: var(--rojo-cine); text-decoration: none;">
+                <i class="fab fa-github"></i> Ver Código en GitHub
+            </a>
+        </footer>
+    </div>
+
+    <script src="JS/app.js"></script>
+    <script src="JS/youtube.js"></script>
+</body>
+</html>
